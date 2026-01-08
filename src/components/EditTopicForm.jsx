@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { HiArrowLeft } from "react-icons/hi";
 
 export default function EditTopicForm({ id, title, description }) {
   const [newTitle, setNewTitle] = useState(title);
   const [newDescription, setNewDescription] = useState(description);
+  const [loading, setLoading] = useState(false); // Loader state
   const router = useRouter();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
 
     try {
       const res = await fetch(`http://localhost:3000/api/notes/${id}`, {
@@ -23,67 +23,55 @@ export default function EditTopicForm({ id, title, description }) {
       });
 
       if (!res.ok) {
-        throw new Error("Failed to update topic");
+        throw new Error("Failed to update note");
       }
 
-      router.refresh();
       router.push("/");
+      router.refresh();
     } catch (error) {
       console.log(error);
+      setLoading(false);
     }
   };
 
   return (
-    <div className="max-w-3xl mx-auto mt-10">
-      
-      {/* Back Button */}
-      <div className="mb-6">
-        <Link href="/" className="flex items-center gap-2 text-slate-400 hover:text-orange-400 transition-colors w-fit group">
-          <HiArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform"/>
-          <span>Back to Notes</span>
-        </Link>
-      </div>
-
-      {/* Glassmorphism Form Card - FIRE THEME (Edit Mode) */}
-      <div className="bg-slate-900/60 backdrop-blur-md border border-orange-500/20 p-8 rounded-3xl shadow-2xl relative overflow-hidden">
+    <div className="flex justify-center items-center pt-10">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4 bg-slate-800/50 p-8 rounded-2xl border border-slate-700 w-full max-w-lg shadow-2xl backdrop-blur-sm">
+        <h1 className="text-2xl font-bold text-white mb-4">Edit Note</h1>
         
-        {/* Decorative Glow */}
-        <div className="absolute top-0 right-0 w-40 h-40 bg-orange-500/10 rounded-full blur-3xl -z-10 animate-blob"></div>
-        <div className="absolute bottom-0 left-0 w-40 h-40 bg-red-500/10 rounded-full blur-3xl -z-10 animate-blob animation-delay-2000"></div>
+        <input
+          onChange={(e) => setNewTitle(e.target.value)}
+          value={newTitle}
+          className="bg-slate-900 border border-slate-700 text-white p-4 rounded-lg focus:outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 transition-all placeholder-slate-500"
+          type="text"
+          placeholder="Note Title"
+        />
 
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-amber-400 to-orange-600 bg-clip-text text-transparent mb-8">
-          Edit Note
-        </h1>
+        <textarea
+          onChange={(e) => setNewDescription(e.target.value)}
+          value={newDescription}
+          className="bg-slate-900 border border-slate-700 text-white p-4 rounded-lg h-40 resize-none focus:outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 transition-all placeholder-slate-500"
+          placeholder="Note Description"
+        />
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-          
-          <div className="flex flex-col gap-2">
-            <label className="text-slate-400 text-sm font-semibold uppercase tracking-wider ml-1">Title</label>
-            <input
-              onChange={(e) => setNewTitle(e.target.value)}
-              value={newTitle}
-              className="bg-slate-800/80 border border-slate-700 text-white px-6 py-4 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-all text-lg placeholder-slate-500"
-              type="text"
-              placeholder="Topic Title"
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label className="text-slate-400 text-sm font-semibold uppercase tracking-wider ml-1">Description</label>
-            <textarea
-              onChange={(e) => setNewDescription(e.target.value)}
-              value={newDescription}
-              rows={6}
-              className="bg-slate-800/80 border border-slate-700 text-white px-6 py-4 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-all text-base placeholder-slate-500 resize-none"
-              placeholder="Topic Description"
-            />
-          </div>
-
-          <button className="mt-4 bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white font-bold py-4 px-8 rounded-xl shadow-lg hover:shadow-orange-500/25 hover:-translate-y-1 transition-all duration-300 w-full md:w-auto self-end">
-            Update Note
-          </button>
-        </form>
-      </div>
+        <button
+          type="submit"
+          disabled={loading}
+          className="bg-gradient-to-r from-yellow-500 to-orange-600 hover:from-yellow-600 hover:to-orange-700 text-white font-bold py-4 px-6 rounded-lg shadow-lg transform transition-all hover:-translate-y-1 active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed flex justify-center items-center gap-2"
+        >
+          {loading ? (
+             <>
+             <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+             </svg>
+             Updating...
+           </>
+          ) : (
+            "Update Note"
+          )}
+        </button>
+      </form>
     </div>
   );
 }
